@@ -1,0 +1,63 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "gnetId": null,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": "-- Grafana --",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 0},
+      "id": 1,
+      "options": {},
+      "targets": [
+        {
+          "expr": "sum(rate(http_server_requests_seconds_count{job=~\".*pedidos.*\"}[5m])) by (uri)",
+          "refId": "A"
+        }
+      ],
+      "title": "Pedidos - Requests per URI (5m)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "-- Grafana --",
+      "fieldConfig": {"defaults": {}, "overrides": []},
+      "gridPos": {"h": 6, "w": 12, "x": 0, "y": 8},
+      "id": 2,
+      "options": {},
+      "targets": [
+        {"expr": "sum(rate(process_cpu_seconds_total{job=~\".*pedidos.*\"}[5m]))", "refId": "A"}
+      ],
+      "title": "Pedidos - CPU (5m)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "-- Grafana --",
+      "fieldConfig": {"defaults": {}, "overrides": []},
+      "gridPos": {"h": 6, "w": 12, "x": 12, "y": 8},
+      "id": 3,
+      "options": {},
+      "targets": [
+        {"expr": "sum(container_memory_usage_bytes{pod=~\".*pedidos.*\"})", "refId": "A"}
+      ],
+      "title": "Pedidos - Memory", 
+      "type": "timeseries"
+    }
+  ],
+  "schemaVersion": 36,
+  "style": "dark",
+  "tags": ["pedidos","service"],
+  "templating": {"list": []},
+  "time": {"from": "now-1h", "to": "now"},
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Pedidos Service Overview",
+  "uid": "pedidos-service-overview"
+}

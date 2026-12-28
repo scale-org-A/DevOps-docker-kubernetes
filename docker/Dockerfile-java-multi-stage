@@ -1,0 +1,43 @@
+# Dockerfile Java multi-stage otimizado para Spring Boot
+# - Build: Maven (imagem oficial maven)
+# - Runtime: Eclipse Temurin JRE Alpine (imagem leve)
+# - Executa como usuário não-root
+
+ARG BUILDPLATFORM=linux/amd64
+FROM --platform=${BUILDPLATFORM} maven:3.8.8-eclipse-temurin-17 AS builder
+WORKDIR /workspace
+
+# Copia apenas pom primeiro para usar cache de dependências
+COPY pom.xml mvnw ./
+COPY .mvn .mvn
+RUN mvn -B -Dmaven.repo.local=/root/.m2/repository dependency:go-offline
+
+# Copia código e empacota o jar
+COPY src ./src
+RUN mvn -B -Dmaven.repo.local=/root/.m2/repository clean package -DskipTests
+
+# Stage runtime leve
+FROM eclipse-temurin:17-jre-alpine
+
+# Criar usuário não-root
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+
+WORKDIR /opt/app
+
+# Copia jar reduzido do build
+COPY --from=builder /workspace/target/*.jar app.jar
+
+# Ajusta permissões e muda para usuário não-root
+RUN chown appuser:appgroup app.jar
+USER appuser
+
+# Expor porta Spring Boot default
+EXPOSE 8080
+
+# JVM options seguros; em produção ajustar limits via env vars
+ENV JAVA_OPTS="-Xms256m -Xmx512m -Djava.security.egd=file:/dev/./urandom"
+
+# Healthcheck Docker (aponta para Actuator)
+HEALTHCHECK --interval=30s --timeout=5s CMD wget -qO- --no-check-certificate http://localhost:8080/actuator/health || exit 1
+
+ENTRYPOINT ["/bin/sh","-c","exec java $JAVA_OPTS -jar /opt/app/app.jar"]

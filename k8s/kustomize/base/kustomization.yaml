@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - ../../mysql-pvc.yaml
+  - ../../mysql-deployment.yaml
+  - ../../mysql-service.yaml
+  - ../../mysql-config-secret.yaml
+  - ../../api-gateway-deployment.yaml
+  - ../../api-gateway-service.yaml
+  - ../../pagamentos-deployment.yaml
+  - ../../pagamentos-service.yaml
+  - ../../estoque-deployment.yaml
+  - ../../estoque-service.yaml
+  - ../../pedidos-v1.yaml
+  - ../../pedidos-v2.yaml
+  - ../../pedidos-service.yaml
+  - ../../pedidos-hpa.yaml
+  - ../../observability/prometheus-config.yaml
+  - ../../observability/prometheus-deployment.yaml
+  - ../../observability/prometheus-service.yaml
+  - ../../observability/grafana-deployment.yaml
+  - ../../observability/grafana-service.yaml
+  - ../../observability/otel-collector-config.yaml
+  - ../../observability/otel-collector-deployment.yaml
+
+namespace: loja-veloz
